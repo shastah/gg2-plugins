@@ -194,7 +194,7 @@ void set_Jabber(GGaduDialog *d) //ustawia status dla Jabbera
 
 gboolean check(gpointer data) //sprawdza czy utwor lub status sie zmienil
 {
-    GGaduDialog *d = ggadu_dialog_new();
+    GGaduDialog *d = ggadu_dialog_new(GGADU_DIALOG_GENERIC, NULL, NULL);
     GGaduKeyValue *kv = g_new0(GGaduKeyValue, 1);
     
     if(xmms_remote_is_playing(0))
@@ -249,14 +249,10 @@ gpointer preferences(gpointer user_data)
 
     print_debug("%s : Preferences\n", GGadu_PLUGIN_NAME);
 
-    d = ggadu_dialog_new();
-    ggadu_dialog_set_title(d, _("Ustawienia XMMS status"));
-    ggadu_dialog_callback_signal(d, "config");
-    ggadu_dialog_set_type(d, GGADU_DIALOG_CONFIG);
-        
-    ggadu_dialog_add_entry(&(d->optlist), USTAW_TLEN, _("Tlen"), VAR_BOOL, (gpointer) ggadu_config_var_get(handler, "tlen"), VAR_FLAG_NONE);
-    ggadu_dialog_add_entry(&(d->optlist), USTAW_GG, _("GaduGadu"), VAR_BOOL, (gpointer) ggadu_config_var_get(handler, "gadugadu"), VAR_FLAG_NONE);
-    ggadu_dialog_add_entry(&(d->optlist), USTAW_JABBER, _("Jabber"), VAR_BOOL, (gpointer) ggadu_config_var_get(handler, "jabber"), VAR_FLAG_NONE);
+    d = ggadu_dialog_new(GGADU_DIALOG_CONFIG, _("Ustawienia XMMS status"), "config");
+    ggadu_dialog_add_entry(d, USTAW_TLEN, _("Tlen"), VAR_BOOL, (gpointer) ggadu_config_var_get(handler, "tlen"), VAR_FLAG_NONE);
+    ggadu_dialog_add_entry(d, USTAW_GG, _("GaduGadu"), VAR_BOOL, (gpointer) ggadu_config_var_get(handler, "gadugadu"), VAR_FLAG_NONE);
+    ggadu_dialog_add_entry(d, USTAW_JABBER, _("Jabber"), VAR_BOOL, (gpointer) ggadu_config_var_get(handler, "jabber"), VAR_FLAG_NONE);
     
     signal_emit(GGadu_PLUGIN_NAME, "gui show dialog", d, "main-gui");
 
