@@ -1,3 +1,19 @@
+/*
+ *  This program is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU Library General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+ */
+ 
 #include <stdlib.h>
 #include <stdio.h>
 
@@ -9,186 +25,59 @@
 #define USTAW_GG     2
 #define USTAW_JABBER 3
 
-#define TLEN_STATUS_AVAILABLE   2
-#define TLEN_STATUS_EXT_AWAY    3
-#define TLEN_STATUS_AWAY        4
-#define TLEN_STATUS_DND         5
-#define TLEN_STATUS_CHATTY      6
-#define TLEN_STATUS_INVISIBLE   7
-#define TLEN_STATUS_UNAVAILABLE 8
-
-#define GG_STATUS_NOT_AVAIL 	  0x0001
-#define GG_STATUS_NOT_AVAIL_DESCR 0x0015
-#define GG_STATUS_AVAIL 	  0x0002
-#define GG_STATUS_AVAIL_DESCR 	  0x0004
-#define GG_STATUS_BUSY 		  0x0003
-#define GG_STATUS_BUSY_DESCR 	  0x0005
-#define GG_STATUS_INVISIBLE 	  0x0014
-#define GG_STATUS_INVISIBLE_DESCR 0x0016
-
-#define JABBER_STATUS_UNAVAILABLE 0
-#define JABBER_STATUS_AVAILABLE   1
-#define JABBER_STATUS_CHAT	  2
-#define JABBER_STATUS_AWAY	  3
-#define JABBER_STATUS_XA	  4
-#define JABBER_STATUS_DND	  5
-
 GGaduPlugin *handler;
-GGaduStatusPrototype sp, *tlen_status, *gg_status, *jabber_status;
+GGaduStatusPrototype sp;
 gpointer s;
 
 GGaduMenu *menu;
 
-gint timer = -1, gg_current_status, gg_last_status, tlen_current_status, tlen_last_status, jabber_current_status, jabber_last_status;
+gint timer = -1, gg_current_status, gg_last_status, tlen_current_status, tlen_last_status, jabber_current_status, jabber_last_status;;
 gint  xmms_pos;
-guchar gg_i = 0;
 gchar *desc, *last_desc = NULL;
 gboolean tlen_set = FALSE, gg_set = FALSE, jabber_set = FALSE;
 
 GGadu_PLUGIN_INIT("XMMS status", GGADU_PLUGIN_TYPE_MISC);
 
  
-void GG_status_init() 
+void set_status_prototype(GGaduPlugin *plugin, GGaduDialog *d)
 {
-    gg_status = g_new0(GGaduStatusPrototype, 4);
-    
-    gg_status[gg_i].status = GG_STATUS_AVAIL_DESCR;
-    gg_status[gg_i].description = g_strdup(_("Available with description"));
-    gg_status[gg_i].image = g_strdup("gadu-gadu-online-descr.png");
-    gg_status[gg_i].receive_only = FALSE;
-    gg_i++;
-    
-    gg_status[gg_i].status = GG_STATUS_BUSY_DESCR;
-    gg_status[gg_i].description = g_strdup(_("Busy with description"));
-    gg_status[gg_i].image = g_strdup("gadu-gadu-away-descr.png");
-    gg_status[gg_i].receive_only = FALSE;
-    gg_i++;
-
-    gg_status[gg_i].status = GG_STATUS_INVISIBLE_DESCR;
-    gg_status[gg_i].description = g_strdup(_("Invisible with description"));
-    gg_status[gg_i].image = g_strdup("gadu-gadu-invisible-descr.png");
-    gg_status[gg_i].receive_only = FALSE;
-    gg_i++;
-
-    gg_status[gg_i].status = GG_STATUS_NOT_AVAIL_DESCR;
-    gg_status[gg_i].description = g_strdup(_("Offline with description"));
-    gg_status[gg_i].image = g_strdup("gadu-gadu-offline-descr.png");
-    gg_status[gg_i].receive_only = FALSE;
-    gg_i++;
-}
-
-void Tlen_status_init() 
-{
-    guchar tlen_i = 0;
-    tlen_status = g_new0(GGaduStatusPrototype, 7);
-
-    tlen_status[tlen_i].status = TLEN_STATUS_AVAILABLE;
-    tlen_status[tlen_i].description = g_strdup(_("Available"));
-    tlen_status[tlen_i].image = g_strdup("tlen-online.png");
-    tlen_i++;
-
-    tlen_status[tlen_i].status = TLEN_STATUS_EXT_AWAY;
-    tlen_status[tlen_i].description = g_strdup(_("Very busy"));
-    tlen_status[tlen_i].image = g_strdup("tlen-beback.png");
-    tlen_i++;
-
-    tlen_status[tlen_i].status = TLEN_STATUS_AWAY;
-    tlen_status[tlen_i].description = g_strdup(_("Away"));
-    tlen_status[tlen_i].image = g_strdup("tlen-away.png");
-    tlen_i++;
-
-    tlen_status[tlen_i].status = TLEN_STATUS_DND;
-    tlen_status[tlen_i].description = g_strdup(_("DND"));
-    tlen_status[tlen_i].image = g_strdup("tlen-occupied.png");
-    tlen_i++;
-
-    tlen_status[tlen_i].status = TLEN_STATUS_CHATTY;
-    tlen_status[tlen_i].description = g_strdup(_("Chatty"));
-    tlen_status[tlen_i].image = g_strdup("tlen-chat.png");
-    tlen_i++;
-
-    tlen_status[tlen_i].status = TLEN_STATUS_INVISIBLE;
-    tlen_status[tlen_i].description = g_strdup(_("Invisible"));
-    tlen_status[tlen_i].image = g_strdup("tlen-invisible.png");
-    tlen_i++;
-
-    tlen_status[tlen_i].status = TLEN_STATUS_UNAVAILABLE;
-    tlen_status[tlen_i].description = g_strdup(_("Unavailable"));
-    tlen_status[tlen_i].image = g_strdup("tlen-offline.png");
-    tlen_i++;
-}
-
-void Jabber_status_init() 
-{
-    guchar jabber_i = 0;
-    jabber_status = g_new0(GGaduStatusPrototype, 6);
-
-    jabber_status[jabber_i].status = JABBER_STATUS_UNAVAILABLE;
-    jabber_status[jabber_i].description = g_strdup(_("Unavailable"));
-    jabber_status[jabber_i].image = g_strdup("jabber-offline.png");
-    jabber_i++;
-     
-    jabber_status[jabber_i].status = JABBER_STATUS_AVAILABLE;
-    jabber_status[jabber_i].description = g_strdup(_("Available"));
-    jabber_status[jabber_i].image = g_strdup("jabber-online.png");
-    jabber_i++;
-
-    jabber_status[jabber_i].status = JABBER_STATUS_CHAT;
-    jabber_status[jabber_i].description = g_strdup(_("Chat"));
-    jabber_status[jabber_i].image = g_strdup("jabber-xa.png");
-    jabber_i++;
-    
-    jabber_status[jabber_i].status = JABBER_STATUS_AWAY;
-    jabber_status[jabber_i].description = g_strdup(_("Away"));
-    jabber_status[jabber_i].image = g_strdup("jabber-away.png");
-    jabber_i++;
-
-    jabber_status[jabber_i].status = JABBER_STATUS_XA;
-    jabber_status[jabber_i].description = g_strdup(_("XA"));
-    jabber_status[jabber_i].image = g_strdup("jabber-xa.png");
-    jabber_i++;
-
-    jabber_status[jabber_i].status = JABBER_STATUS_DND;
-    jabber_status[jabber_i].description = g_strdup(_("DND"));
-    jabber_status[jabber_i].image = g_strdup("jabber-dnd.png");
-    jabber_i++;
+	GGaduStatusPrototype *sp = signal_emit(GGadu_PLUGIN_NAME, "get current status", NULL, plugin->name);
+	GSList *status;
+	if(is_in_status(sp->status, plugin->protocol->online_status))
+	{
+		status = g_slist_last(plugin->protocol->online_status);
+		d->user_data = ggadu_find_status_prototype(plugin->protocol,(gint)status->data);
+	}
+	else if(is_in_status(sp->status, plugin->protocol->away_status))
+	{
+		status = g_slist_last(plugin->protocol->away_status);
+		d->user_data = ggadu_find_status_prototype(plugin->protocol,(gint)status->data);
+	}
+	else if(is_in_status(sp->status, plugin->protocol->offline_status))
+	{
+		status = g_slist_last(plugin->protocol->offline_status);
+		d->user_data = ggadu_find_status_prototype(plugin->protocol,(gint)status->data);
+	}
 }
 
 void set_GG(GGaduDialog *d) // ustawia status dla GG
 {
-
-
-	gg_last_status = gg_current_status;
-	switch(gg_current_status)
-	{
-		case GG_STATUS_AVAIL:
-			gg_i = 0;
-			break;
-		case GG_STATUS_BUSY:
-			gg_i = 1;
-			break;
-		case GG_STATUS_INVISIBLE:
-			gg_i = 2;
-			break;
-		case GG_STATUS_NOT_AVAIL:
-			gg_i = 3;
-			break;
-	}
-	d->user_data = &gg_status[gg_i];
+	GGaduPlugin *plugin = find_plugin_by_name("gadu-gadu");
+	set_status_prototype(plugin, d);
 	signal_emit(GGadu_PLUGIN_NAME, "change status descr",d, "gadu-gadu");
 }
 
 void set_Tlen(GGaduDialog *d) //ustawia status dla Tlen
 {
-	tlen_last_status = tlen_current_status;
-	d->user_data = &tlen_status[tlen_current_status-2];
+	GGaduPlugin *plugin = find_plugin_by_name("tlen");
+	set_status_prototype(plugin, d);
 	signal_emit(GGadu_PLUGIN_NAME, "change status descr",d, "tlen");
 }
 
 void set_Jabber(GGaduDialog *d) //ustawia status dla Jabbera
 {
-	jabber_last_status = jabber_current_status;
-	d->user_data = &jabber_status[jabber_current_status];
+	GGaduPlugin *plugin = find_plugin_by_name("jabber");
+	set_status_prototype(plugin, d);
 	signal_emit(GGadu_PLUGIN_NAME, "change status descr",d, "jabber");
 }
 
@@ -354,10 +243,6 @@ void start_plugin()
     tlen_set = (gboolean)ggadu_config_var_get(handler, "tlen");
     gg_set = (gboolean)ggadu_config_var_get(handler, "gadugadu");
     jabber_set = (gboolean)ggadu_config_var_get(handler, "jabber");
-    
-    GG_status_init();
-    Tlen_status_init();
-    Jabber_status_init();
     
     if (timer != -1)
 	g_source_remove(timer);
