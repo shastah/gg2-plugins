@@ -192,10 +192,10 @@ void create_notify_window( gchar * message, struct nContact * user,	gchar * imag
 	}
 
 // obramowanie
-	gdk_draw_line(nwindow->store_map, nwindow->gc, 0 , 0 , 0 , 19 );
+	gdk_draw_line(nwindow->store_map, nwindow->gc, 0 , 0 , 0 , NOTIFY_WINDOW_HEIGHT - 1);
 	gdk_draw_line(nwindow->store_map, nwindow->gc, 0 , 0 , width - 1 , 0 );	
-	gdk_draw_line(nwindow->store_map, nwindow->gc, 0 , 19 , width - 1 , 19 );	
-	gdk_draw_line(nwindow->store_map, nwindow->gc, width - 1  , 0 , width - 1 , 19 );	
+	gdk_draw_line(nwindow->store_map, nwindow->gc, 0 , NOTIFY_WINDOW_HEIGHT - 1, width - 1 , NOTIFY_WINDOW_HEIGHT - 1);	
+	gdk_draw_line(nwindow->store_map, nwindow->gc, width - 1  , 0 , width - 1 , NOTIFY_WINDOW_HEIGHT - 1);	
 	
 	for ( i = MAX_NOTIFY_WINDOW - 1; i > 0  ; i-- )
 	{
