@@ -18,7 +18,9 @@
  *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
  */
 
- /* author: slawek mikula <zorba@silesianet.pl> */
+ /* authors: slawek mikula <zorba@silesianet.pl> 
+             Marcin Krzyzanowski <krzak@hakore.com> 
+ */
 
  /* TODO:
     - pobieranie opisu statusow dla kazdego protokolu
@@ -265,11 +267,11 @@ gpointer aaway_preferences(gpointer user_data)
 	gchar *utf = NULL;
 	ggadu_dialog_add_entry(d, GGADU_AAWAY_CONFIG_ENABLE_AUTOAWAY, _("Enable auto-away"), VAR_BOOL, (gpointer) ggadu_config_var_get(handler, "enable"), VAR_FLAG_NONE);
 	ggadu_dialog_add_entry(d, GGADU_AAWAY_CONFIG_INTERVAL, _("Auto away after time (minutes)"), VAR_INT, (gpointer) ggadu_config_var_get(handler, "interval"), VAR_FLAG_NONE);
-	ggadu_dialog_add_entry(d, GGADU_AAWAY_CONFIG_ENABLE_AWAY_MSG, _("Enable away message"), VAR_BOOL,
+/*	ggadu_dialog_add_entry(d, GGADU_AAWAY_CONFIG_ENABLE_AWAY_MSG, _("Enable away message"), VAR_BOOL,
 			       (gpointer) ggadu_config_var_get(handler, "enable_message"), VAR_FLAG_NONE);
 	utf = to_utf8("ISO-8859-2", ggadu_config_var_get(handler, "message"));
 	ggadu_dialog_add_entry(d, GGADU_AAWAY_CONFIG_AWAY_MSG, _("Away message (%s-time)"), VAR_STR, utf, VAR_FLAG_NONE);
-
+*/
 	signal_emit(GGadu_PLUGIN_NAME, "gui show dialog", d, "main-gui");
 
 	return NULL;
