@@ -332,9 +332,10 @@ GGaduPlugin *initialize_plugin(gpointer conf_ptr)
 
     ggadu_config_var_add(handler, "tlen", VAR_BOOL);
     ggadu_config_var_add(handler, "gadugadu", VAR_BOOL);
+    ggadu_config_var_add(handler, "jabber", VAR_BOOL);
            
     if (!ggadu_config_read(handler))
-	g_warning(_("Unable to read config file for plugin update"));
+	g_warning(_("Unable to read config file for plugin xmms_status"));
 
     register_signal_receiver((GGaduPlugin *) handler, (signal_func_ptr) signal_receive);
 
