@@ -10,7 +10,7 @@ GTK2_LIBS = `pkg-config gtk+-2.0 --libs`
 
 GG2_CFLAGS = `pkg-config gg2_core --cflags`
 GG2_LIBS = `pkg-config gg2_core --libs`
-GG2_LIBS_PATH = "/usr/local/lib"
+GG2_LIBS_PATH = `pkg-config --variable=libdir gg2_core`
 
 XMMS_CFLAGS = `xmms-config --cflags`
 XMMS_LIBS = `xmms-config --libs`
