@@ -12,7 +12,7 @@ X_LIBS = -lgdk-x11-2.0 -lXt -lXext -lX11 -L/usr/X11R6/lib -lXss
 
 GG2_CFLAGS = `pkg-config gg2_core --cflags`
 GG2_LIBS = `pkg-config gg2_core --libs`
-GG2_LIBS_PATH = "/usr/local/lib"
+GG2_LIBS_PATH=`pkg-config --variable=libdir gg2_core`/gg2
 
 
 .c.o:
@@ -30,7 +30,7 @@ $(LIBS): $(OBJS)
 	$(X_LIBS)
 
 install:
-	cp $(LIBS) $(GG2_LIBS_PATH)/gg2
+	cp $(LIBS) $(GG2_LIBS_PATH)
 	
 clean: 
 	rm -f $(OBJS) $(LIBS)
