@@ -1,4 +1,4 @@
-/* $Id: tlen2_plugin.c,v 1.5 2004/01/29 06:48:53 maticompxp Exp $ */
+/* $Id: tlen2_plugin.c,v 1.6 2004/02/27 20:06:05 maticompxp Exp $ */
 
 /* 
  * Tlen 2 (based on libtlen2) plugin for GNU Gadu 2 
@@ -41,7 +41,7 @@ GGadu_PLUGIN_INIT ("tlen2", GGADU_PLUGIN_TYPE_PROTOCOL);
 
 gpointer user_preferences_action (gpointer user_data)
 {
-  GGaduDialog *d = ggadu_dialog_new ();
+  GGaduDialog *d = ggadu_dialog_new (GGADU_DIALOG_CONFIG, _("Tlen2 plugin configuration"), "update config");
   GSList *statuslist_names = NULL;
   GSList *tmplist = p->statuslist;
 
@@ -56,14 +56,10 @@ gpointer user_preferences_action (gpointer user_data)
     tmplist = tmplist->next;
   }
 
-  ggadu_dialog_set_title (d, _("Tlen2 plugin configuration"));
-  ggadu_dialog_callback_signal (d, "update config");
-  ggadu_dialog_set_type (d, GGADU_DIALOG_CONFIG);
-
-  ggadu_dialog_add_entry (&(d->optlist), GGADU_TLEN_UIN, _("Tlen login"), VAR_STR, ggadu_config_var_get(handler, "login"), VAR_FLAG_NONE);
-  ggadu_dialog_add_entry (&(d->optlist), GGADU_TLEN_PASSWORD, _("Password"), VAR_STR, ggadu_config_var_get(handler, "password"), VAR_FLAG_PASSWORD);
-  ggadu_dialog_add_entry (&(d->optlist), GGADU_TLEN_AUTOCONNECT, _("Autoconnect on startup"), VAR_BOOL, ggadu_config_var_get(handler, "autoconnect"), VAR_FLAG_NONE);
-  ggadu_dialog_add_entry (&(d->optlist), GGADU_TLEN_AUTOCONNECT_STATUS, _("Autoconnect status"), VAR_LIST, statuslist_names, VAR_FLAG_NONE);
+  ggadu_dialog_add_entry (d, GGADU_TLEN_UIN, _("Tlen login"), VAR_STR, ggadu_config_var_get(handler, "login"), VAR_FLAG_NONE);
+  ggadu_dialog_add_entry (d, GGADU_TLEN_PASSWORD, _("Password"), VAR_STR, ggadu_config_var_get(handler, "password"), VAR_FLAG_PASSWORD);
+  ggadu_dialog_add_entry (d, GGADU_TLEN_AUTOCONNECT, _("Autoconnect on startup"), VAR_BOOL, ggadu_config_var_get(handler, "autoconnect"), VAR_FLAG_NONE);
+  ggadu_dialog_add_entry (d, GGADU_TLEN_AUTOCONNECT_STATUS, _("Autoconnect status"), VAR_LIST, statuslist_names, VAR_FLAG_NONE);
 
   signal_emit (GGadu_PLUGIN_NAME, "gui show dialog", d, "main-gui");
 
@@ -284,7 +280,7 @@ void my_signal_receive (gpointer name, gpointer signal_ptr)
       }
       else if (sp->status == TLEN_PRESENCE_DESC)
       {
-        GGaduDialog *d = ggadu_dialog_new();
+        GGaduDialog *d = ggadu_dialog_new(GGADU_DIALOG_GENERIC, _("Enter status description"), "change status descr");
         GGaduKeyValue *kv = NULL;
         GGaduStatusPrototype *_sp;
         GSList *tmp = NULL;
@@ -310,9 +306,6 @@ void my_signal_receive (gpointer name, gpointer signal_ptr)
         {
           print_debug ("Something went wrong, statuslist is NULL!!!\n");
         }
-
-        ggadu_dialog_set_title (d, _("Enter status description"));
-        ggadu_dialog_callback_signal (d, "change status descr");
 
         kv = g_new0 (GGaduKeyValue, 1);
         kv->description = g_strdup (_("Description:"));
