@@ -1,6 +1,11 @@
 Tlen2 plugin to testowy plugin protoko³u Tlen.pl oparty o bibliotekê libtlen2.
 Projekt libtlen2 jest na razie w fazach testów, ca³o¶æ jest nieco
-eksperymentalna, ale ogólnie chodzi dobrze. Mo¿na j± zdobyæ z CVSu tego
-samego co libtlen, tyle, ¿e modu³ nazywa siê libtlen2. Tlen2 plugin na razie
-obs³uguje wszystko, co daje libtlen2. Je¿eli u¿ywacie tlenu tylko do rozmów,
-to na dzieñ dzisiejszy ten plugin spe³nia wymagania.
+eksperymentalna, ale ogólnie chodzi dobrze. Mo¿na j± zdobyæ z CVSu poleceniem:
+
+cvs -d:pserver:anonymous@cvs.libtlen.eu.org:/home/cvs co libtlen2
+
+Tlen2 plugin na razie obs³uguje wszystko, co daje libtlen2. 
+Je¿eli u¿ywacie tlenu tylko do rozmów, to na dzieñ dzisiejszy ten plugin
+spe³nia wymagania. Wraz z rozwojem biblioteki plugin bêdzie poprawiany
+i rozwijany o kolejne funkcje.
+
