@@ -3,7 +3,7 @@
  * Tlen protocol plugin based on libtlen2 library by Mati
  * (c) 2003
  *
- * $Id: tlen2_plugin.c,v 1.2 2004/01/24 17:44:36 maticompxp Exp $
+ * $Id: tlen2_plugin.c,v 1.3 2004/01/25 10:17:59 krzyzak Exp $
  *
  */
 
@@ -502,7 +502,6 @@ void destroy_plugin ()
   print_debug ("destroy_plugin %s\n", GGadu_PLUGIN_NAME);
   ggadu_repo_del("tlen2");
   ggadu_repo_del_value("_protocols_", p->display_name);
-  signal_emit(GGadu_PLUGIN_NAME, "gui unregister userlist menu", NULL, "main-gui");
   signal_emit(GGadu_PLUGIN_NAME, "gui unregister protocol", p, "main-gui");  
   if (tconn) tlen_connection_close (tconn);
   g_free(this_configdir);
