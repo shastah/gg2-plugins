@@ -3,7 +3,7 @@
  * Tlen protocol plugin based on libtlen2 library by Mati
  * (c) 2003
  *
- * $Id: tlen2_plugin.h,v 1.1 2004/01/24 16:50:12 maticompxp Exp $
+ * $Id: tlen2_plugin.h,v 1.2 2004/01/25 10:56:16 maticompxp Exp $
  *
  */
 
@@ -42,5 +42,8 @@ void start_plugin ();
 GGaduPlugin *initialize_plugin (gpointer conf_ptr);
 void destroy_plugin ();
 void my_tlen_connection_open ();
+gpointer user_chat_action (gpointer user_data);
+void ggadu_tlen_save_history (gchar *to, gchar *txt);
+gpointer user_view_history_action (gpointer user_data);
 
 #endif // TLEN2_PLUGIN_H

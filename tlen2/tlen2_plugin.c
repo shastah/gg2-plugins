@@ -3,7 +3,7 @@
  * Tlen protocol plugin based on libtlen2 library by Mati
  * (c) 2003
  *
- * $Id: tlen2_plugin.c,v 1.3 2004/01/25 10:17:59 krzyzak Exp $
+ * $Id: tlen2_plugin.c,v 1.4 2004/01/25 10:56:16 maticompxp Exp $
  *
  */
 
@@ -98,6 +98,13 @@ void event_cb (TlenConnection * tc)
           msg->message = to_utf8 ("ISO-8859-2", TLEN_EVENT_MESSAGE (ev)->body);
           signal_emit (GGadu_PLUGIN_NAME, "gui msg receive", msg, "main-gui");
 
+          if (ggadu_config_var_get (handler, "log"))
+          {
+            gchar *line = g_strdup_printf ("\n:: %s (%s) ::\n%s\n", msg->id, get_timestamp(msg->time), msg->message);
+            ggadu_tlen_save_history (msg->id, line);
+            g_free (line);
+          }
+
           break;
         case TLEN_EVENT_PRESENCE:
           if ((k = ggadu_repo_find_value ("tlen2", ggadu_repo_key_from_string (TLEN_EVENT_PRESENCE (ev)->from))))
@@ -151,12 +158,100 @@ void my_tlen_connection_open ()
   }
 }
 
+/* USER VIEW HISTORY ACTION */
+
+gpointer user_view_history_action (gpointer user_data)
+{
+  gsize length, terminator;
+  GIOChannel *ch = NULL;
+  gchar *line = NULL;
+  gchar *path = NULL;
+  GString *hist_buf = g_string_new (NULL);
+  GSList *users = (GSList *) user_data;
+  GGaduContact *k = (users) ? (GGaduContact *) users->data : NULL;
+
+  if (!k)
+    return NULL;
+
+  path = g_build_filename (this_configdir, "history", k->id, NULL);
+  ch = g_io_channel_new_file (path, "r", NULL);
+  g_free (path);
+
+  if (!ch)
+    return NULL;
+
+  g_io_channel_set_encoding (ch, "ISO-8859-2", NULL);
+
+  while (g_io_channel_read_line (ch, &line, &length, &terminator, NULL) != G_IO_STATUS_EOF)
+  {
+    if (line != NULL)
+      g_string_append (hist_buf, line);
+  }
+
+  g_io_channel_shutdown (ch, TRUE, NULL);
+
+  signal_emit (GGadu_PLUGIN_NAME, "gui show window with text", hist_buf->str, "main-gui");
+
+  g_string_free (hist_buf, TRUE);
+
+  return NULL;
+}
+
+/* GGADU TLEN SAVE HISTORY */
+void ggadu_tlen_save_history (gchar *to, gchar *txt)
+{
+  gchar *dir = g_build_filename (this_configdir, "history", NULL);
+  gchar *path = g_build_filename  (this_configdir, "history", (to ? to : "UNKOWN"), NULL);
+
+  if (!g_file_test  (dir, G_FILE_TEST_IS_DIR))
+    mkdir (dir, 0700);
+
+  write_line_to_file  (path, txt, "ISO-8859-2");
+
+  g_free  (path);
+  g_free  (dir);
+}
+
+/* USER CHAT ACTION */
+gpointer user_chat_action (gpointer user_data)
+{
+  GSList *users = (GSList *) user_data;
+
+  while (users)
+  {
+    GGaduContact *k = (GGaduContact *) users->data;
+    GGaduMsg *msg = g_new0 (GGaduMsg, 1);
+
+    msg->id = k->id;
+    msg->message = NULL;
+    msg->class = TLEN_MESSAGE_TYPE_CHAT;
+
+    signal_emit (GGadu_PLUGIN_NAME, "gui msg receive", msg, "main-gui");
+
+    users = users->next;
+  }
+
+  return NULL;
+}
+
 /* SIGNALS HANDLER */
 void my_signal_receive (gpointer name, gpointer signal_ptr)
 {
   GGaduSignal *signal = (GGaduSignal *) signal_ptr;
 
   print_debug ("%s : receive signal %d\n", GGadu_PLUGIN_NAME, signal->name);
+
+  if (signal->name == g_quark_from_static_string("get user menu"))
+  {
+    GGaduMenu *umenu = ggadu_menu_create();
+
+    ggadu_menu_add_submenu(umenu, ggadu_menu_new_item(_("Chat"), user_chat_action, NULL));
+    ggadu_menu_add_submenu(umenu, ggadu_menu_new_item(_("View History"), user_view_history_action, NULL));
+
+    ggadu_menu_print(umenu, NULL);
+
+    signal->data_return = umenu;
+  }
 
   if (signal->name == g_quark_from_static_string ("change status"))
   {
@@ -275,6 +370,13 @@ void my_signal_receive (gpointer name, gpointer signal_ptr)
       message = from_utf8 ("ISO-8859-2", msg->message);
 
       tlen_message (tconn, msg->id, message, class);
+
+      if (ggadu_config_var_get (handler, "log"))
+      {
+        gchar *line = g_strdup_printf (_("\n:: Me (%s) ::\n%s\n"), get_timestamp(0), msg->message);
+        ggadu_tlen_save_history (msg->id, line);
+        g_free (line);
+      }
 
       g_free (message);
     }
