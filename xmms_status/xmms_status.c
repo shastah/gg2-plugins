@@ -26,12 +26,12 @@
 #define USTAW_JABBER 3
 
 GGaduPlugin *handler;
-GGaduStatusPrototype sp;
+GGaduStatusPrototype *sp;
 gpointer s;
 
 GGaduMenu *menu;
 
-gint timer = -1, gg_current_status, gg_last_status, tlen_current_status, tlen_last_status, jabber_current_status, jabber_last_status;;
+gint timer = -1, gg_current_status, gg_last_status, tlen_current_status, tlen_last_status, jabber_current_status, jabber_last_status;
 gint  xmms_pos;
 gchar *desc, *last_desc = NULL;
 gboolean tlen_set = FALSE, gg_set = FALSE, jabber_set = FALSE;
@@ -39,74 +39,87 @@ gboolean tlen_set = FALSE, gg_set = FALSE, jabber_set = FALSE;
 GGadu_PLUGIN_INIT("XMMS status", GGADU_PLUGIN_TYPE_MISC);
 
  
-void set_status_prototype(GGaduPlugin *plugin, GGaduDialog *d)
-{
-	GGaduStatusPrototype *sp = signal_emit(GGadu_PLUGIN_NAME, "get current status", NULL, plugin->name);
-	GSList *status;
-	if(is_in_status(sp->status, plugin->protocol->online_status))
-	{
-		status = g_slist_last(plugin->protocol->online_status);
-		d->user_data = ggadu_find_status_prototype(plugin->protocol,(gint)status->data);
-	}
-	else if(is_in_status(sp->status, plugin->protocol->away_status))
-	{
-		status = g_slist_last(plugin->protocol->away_status);
-		d->user_data = ggadu_find_status_prototype(plugin->protocol,(gint)status->data);
-	}
-	else if(is_in_status(sp->status, plugin->protocol->offline_status))
-	{
-		status = g_slist_last(plugin->protocol->offline_status);
-		d->user_data = ggadu_find_status_prototype(plugin->protocol,(gint)status->data);
-	}
-}
-
-void set_GG(GGaduDialog *d) // ustawia status dla GG
+void set_GG() // ustawia status dla GG
 {
 	GGaduPlugin *plugin = find_plugin_by_name("gadu-gadu");
-	set_status_prototype(plugin, d);
-	signal_emit(GGadu_PLUGIN_NAME, "change status descr",d, "gadu-gadu");
+	GGaduProtocol *protocol = plugin->plugin_data;
+	GGaduStatusPrototype *sp2;
+	sp = signal_emit(GGadu_PLUGIN_NAME, "get current status", NULL, plugin->name);
+	GSList *status;
+	
+	if(ggadu_is_in_status(sp->status, protocol->online_status))
+	{
+		status = g_slist_last(protocol->online_status);
+		sp2 = ggadu_find_status_prototype(protocol,(gint)status->data);
+	}
+	else if(ggadu_is_in_status(sp->status, protocol->away_status))
+	{
+		status = g_slist_last(protocol->away_status);
+		sp2 = ggadu_find_status_prototype(protocol,(gint)status->data);
+	}
+	else if(ggadu_is_in_status(sp->status, protocol->offline_status))
+	{
+		status = g_slist_last(protocol->offline_status);
+		sp2 = ggadu_find_status_prototype(protocol,(gint)status->data);
+	}
+	sp2->status_description = g_strdup(desc);
+	signal_emit(GGadu_PLUGIN_NAME, "change status",sp2, "gadu-gadu");
+	gg_last_status = gg_current_status;
+	GGaduStatusPrototype_free(sp2);
 }
 
-void set_Tlen(GGaduDialog *d) //ustawia status dla Tlen
+void set_Tlen() //ustawia status dla Tlen
 {
 	GGaduPlugin *plugin = find_plugin_by_name("tlen");
-	set_status_prototype(plugin, d);
-	signal_emit(GGadu_PLUGIN_NAME, "change status descr",d, "tlen");
+	GGaduStatusPrototype *sp2;
+	sp = signal_emit(GGadu_PLUGIN_NAME, "get current status", NULL, plugin->name);
+	sp2 = ggadu_find_status_prototype(plugin->plugin_data,(gint)sp->status);
+	sp2->status_description = g_strdup(desc);
+	signal_emit(GGadu_PLUGIN_NAME, "change status",sp2, "tlen");
+	tlen_last_status = tlen_current_status;
+	GGaduStatusPrototype_free(sp2);
 }
 
-void set_Jabber(GGaduDialog *d) //ustawia status dla Jabbera
+void set_Jabber() //ustawia status dla Jabbera
 {
 	GGaduPlugin *plugin = find_plugin_by_name("jabber");
-	set_status_prototype(plugin, d);
-	signal_emit(GGadu_PLUGIN_NAME, "change status descr",d, "jabber");
+	GGaduStatusPrototype *sp2;
+	sp = signal_emit(GGadu_PLUGIN_NAME, "get current status", NULL, plugin->name);
+	sp2 = ggadu_find_status_prototype(plugin->plugin_data,(gint)sp->status);
+	sp2->status_description = g_strdup(desc);
+	signal_emit(GGadu_PLUGIN_NAME, "change status",sp2, "jabber");
+	jabber_last_status = jabber_current_status;
+	GGaduStatusPrototype_free(sp2);
 }
 
 gboolean check(gpointer data) //sprawdza czy utwor lub status sie zmienil
 {
-    GGaduDialog *d = ggadu_dialog_new(GGADU_DIALOG_GENERIC, NULL, NULL);
-    GGaduKeyValue *kv = g_new0(GGaduKeyValue, 1);
-    
     if(xmms_remote_is_playing(0))
     {
     	xmms_pos = xmms_remote_get_playlist_pos(0);
-    	desc = xmms_remote_get_playlist_title(0,xmms_pos);
+    	desc = g_strdup(xmms_remote_get_playlist_title(0,xmms_pos));
 	
 	if(gg_set == TRUE)
-		gg_current_status = (gint)signal_emit(GGadu_PLUGIN_NAME, "get current status", NULL, "gadu-gadu");
+	{
+		 sp = signal_emit(GGadu_PLUGIN_NAME, "get current status", NULL, "gadu-gadu");
+		 gg_current_status = sp->status;
+	}
 	if(tlen_set == TRUE)
-		tlen_current_status = (gint)signal_emit(GGadu_PLUGIN_NAME, "get current status", NULL, "tlen");
+	{
+		sp = signal_emit(GGadu_PLUGIN_NAME, "get current status", NULL, "tlen");
+		tlen_current_status = sp->status;
+	}
 	if(jabber_set == TRUE)
-		jabber_current_status = (gint)signal_emit(GGadu_PLUGIN_NAME, "get current status", NULL, "jabber");
+	{
+		sp = signal_emit(GGadu_PLUGIN_NAME, "get current status", NULL, "jabber");
+		jabber_current_status = sp->status;
+	}
 	
     	if((g_strcasecmp(desc,last_desc)!= 0) || (tlen_last_status != tlen_current_status) || (gg_last_status != gg_current_status) || ((jabber_last_status != jabber_current_status) && (1 < jabber_current_status <= 5)))
     	{
-	    	d->response = GGADU_OK;
-	    	kv->value = (gpointer)desc;
-		d->optlist = g_slist_append(d->optlist, kv);
-		
-		if(gg_set == TRUE) set_GG(d);
-		if(tlen_set == TRUE) set_Tlen(d);
-		if(jabber_set == TRUE) set_Jabber(d);
+		if(gg_set == TRUE) set_GG();
+		if(tlen_set == TRUE) set_Tlen();
+		if(jabber_set == TRUE) set_Jabber();
   	}
 	g_free(last_desc);
   	last_desc = g_strdup(desc);
@@ -117,18 +130,12 @@ gboolean check(gpointer data) //sprawdza czy utwor lub status sie zmienil
 	last_desc = NULL;
 	desc = '\0';
 
-	d->response = GGADU_OK;
-	kv->value = (gpointer)desc;
-	d->optlist = g_slist_append(d->optlist, kv);
-
-	if(gg_set == TRUE) set_GG(d);
-	if(tlen_set == TRUE) set_Tlen(d);
-	if(jabber_set == TRUE) set_Jabber(d);
+	if(gg_set == TRUE) set_GG();
+	if(tlen_set == TRUE) set_Tlen();
+	if(jabber_set == TRUE) set_Jabber();
     }
 
-    if (!gg_set && !tlen_set && !jabber_set)
-	GGaduDialog_free(d);
-
+    g_free(desc);
     return TRUE;
 }
 
