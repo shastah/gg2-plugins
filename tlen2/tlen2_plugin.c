@@ -3,7 +3,7 @@
  * Tlen protocol plugin based on libtlen2 library by Mati
  * (c) 2003
  *
- * $Id: tlen2_plugin.c,v 1.1 2004/01/24 16:49:58 maticompxp Exp $
+ * $Id: tlen2_plugin.c,v 1.2 2004/01/24 17:44:36 maticompxp Exp $
  *
  */
 
@@ -64,7 +64,6 @@ void event_cb (TlenConnection * tc)
   TlenEvent *ev;
   GGaduMsg *msg;
   GSList *roster;
-  GSList *userlist;
   GGaduContact *k;
   TlenRosterItem *item;
 
@@ -101,23 +100,13 @@ void event_cb (TlenConnection * tc)
 
           break;
         case TLEN_EVENT_PRESENCE:
-          userlist = ggadu_repo_get_as_slist ("tlen2", REPO_VALUE_DC);
-
-          while (userlist)
+          if ((k = ggadu_repo_find_value ("tlen2", ggadu_repo_key_from_string (TLEN_EVENT_PRESENCE (ev)->from))))
           {
-            k = (GGaduContact *) userlist->data;
-
-            if (!(ggadu_strcasecmp (k->id, TLEN_EVENT_PRESENCE (ev)->from)))
-            {
-              k->status = TLEN_EVENT_PRESENCE (ev)->status;;
-              k->status_descr = ggadu_convert ("ISO-8859-2", "UTF-8", TLEN_EVENT_PRESENCE (ev)->description);
-              ggadu_repo_change_value ("tlen2", k->id, k, REPO_VALUE_DC);              
-              print_debug ("%s : status for %s changed\n", GGadu_PLUGIN_NAME, k->id);
-            }
-
-            userlist = userlist->next;
+            k->status = TLEN_EVENT_PRESENCE (ev)->status;;
+            k->status_descr = ggadu_convert ("ISO-8859-2", "UTF-8", TLEN_EVENT_PRESENCE (ev)->description);
+            ggadu_repo_change_value ("tlen2", ggadu_repo_key_from_string (k->id), k, REPO_VALUE_DC);              
+            print_debug ("%s : status for %s changed\n", GGadu_PLUGIN_NAME, k->id);            
           }
-
           break;
         case TLEN_EVENT_ROSTER:
           roster = TLEN_EVENT_ROSTER (ev)->list;
@@ -132,7 +121,7 @@ void event_cb (TlenConnection * tc)
               k->id = g_strdup (item->jid);
               k->nick = to_utf8 ("ISO-8859-2", item->name);
               k->status = TLEN_PRESENCE_UNAVAILABLE;
-              ggadu_repo_add_value ("tlen2", k->id, k, REPO_VALUE_CONTACT);
+              ggadu_repo_add_value ("tlen2", ggadu_repo_key_from_string (k->id), k, REPO_VALUE_CONTACT);
             }
             roster = roster->next;
           }
