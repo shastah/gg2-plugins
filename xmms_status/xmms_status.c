@@ -39,7 +39,7 @@ gboolean tlen_set = FALSE, gg_set = FALSE, jabber_set = FALSE;
 GGadu_PLUGIN_INIT("XMMS status", GGADU_PLUGIN_TYPE_MISC);
 
  
-void set_GG() // ustawia status dla GG
+void set_GG(guint nth) // ustawia status dla GG
 {
 	GGaduPlugin *plugin = find_plugin_by_name("gadu-gadu");
 	GGaduProtocol *protocol = plugin->plugin_data;
@@ -49,20 +49,21 @@ void set_GG() // ustawia status dla GG
 	
 	if(ggadu_is_in_status(sp->status, protocol->online_status))
 	{
-		status = g_slist_last(protocol->online_status);
+		status = g_slist_nth(protocol->online_status, nth);
 		sp2 = ggadu_find_status_prototype(protocol,(gint)status->data);
 	}
 	else if(ggadu_is_in_status(sp->status, protocol->away_status))
 	{
-		status = g_slist_last(protocol->away_status);
+		status = g_slist_nth(protocol->away_status, nth);
 		sp2 = ggadu_find_status_prototype(protocol,(gint)status->data);
 	}
 	else if(ggadu_is_in_status(sp->status, protocol->offline_status))
 	{
-		status = g_slist_last(protocol->offline_status);
+		status = g_slist_nth(protocol->offline_status, nth);
 		sp2 = ggadu_find_status_prototype(protocol,(gint)status->data);
 	}
-	sp2->status_description = g_strdup(desc);
+	if(nth == 1) sp2->status_description = g_strdup(desc);
+	else sp2->status_description = NULL;
 	signal_emit(GGadu_PLUGIN_NAME, "change status",sp2, "gadu-gadu");
 	gg_last_status = gg_current_status;
 	GGaduStatusPrototype_free(sp2);
@@ -117,7 +118,7 @@ gboolean check(gpointer data) //sprawdza czy utwor lub status sie zmienil
 	
     	if((g_strcasecmp(desc,last_desc)!= 0) || (tlen_last_status != tlen_current_status) || (gg_last_status != gg_current_status) || ((jabber_last_status != jabber_current_status) && (1 < jabber_current_status <= 5)))
     	{
-		if(gg_set == TRUE) set_GG();
+		if(gg_set == TRUE) set_GG(1);
 		if(tlen_set == TRUE) set_Tlen();
 		if(jabber_set == TRUE) set_Jabber();
   	}
@@ -130,7 +131,7 @@ gboolean check(gpointer data) //sprawdza czy utwor lub status sie zmienil
 	last_desc = NULL;
 	desc = '\0';
 
-	if(gg_set == TRUE) set_GG();
+	if(gg_set == TRUE) set_GG(0);
 	if(tlen_set == TRUE) set_Tlen();
 	if(jabber_set == TRUE) set_Jabber();
     }
