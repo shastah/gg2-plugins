@@ -16,12 +16,12 @@ GG2_LIBS_PATH=`pkg-config --variable=libdir gg2_core`/gg2
 
 
 .c.o:
-	$(CC) -c -o $@ $< \
+	$(CC) -Wall -c -o $@ $< \
 	$(GTK2_CFLAGS) \
 	$(GG2_CFLAGS)
 
 $(LIBS): $(OBJS)
-	$(CC) -shared -o $(LIBS) $(OBJS) \
+	$(CC) -Wall -shared -o $(LIBS) $(OBJS) \
 	-Wl,--rpath -Wl,$(GG2_LIBS_PATH) \
 	-Wl,--export-dynamic \
 	-Wl,-soname,$(LIBS) \
