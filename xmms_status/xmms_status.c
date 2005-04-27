@@ -33,7 +33,7 @@ GGaduMenu *menu;
 
 gint timer = -1, gg_current_status, gg_last_status, tlen_current_status, tlen_last_status, jabber_current_status, jabber_last_status;
 gint  xmms_pos;
-gchar *desc, *last_desc = NULL;
+gchar *desc = NULL, *last_desc;
 gboolean tlen_set = FALSE, gg_set = FALSE, jabber_set = FALSE;
 
 GGadu_PLUGIN_INIT("XMMS status", GGADU_PLUGIN_TYPE_MISC);
@@ -64,9 +64,8 @@ void set_GG(guint nth) // ustawia status dla GG
 	}
 	if(nth == 1) sp2->status_description = g_strdup(desc);
 	else sp2->status_description = NULL;
-	signal_emit(GGadu_PLUGIN_NAME, "change status",sp2, "gadu-gadu");
+	signal_emit_full(GGadu_PLUGIN_NAME, "change status",sp2, "gadu-gadu", GGaduStatusPrototype_free);
 	gg_last_status = gg_current_status;
-	GGaduStatusPrototype_free(sp2);
 }
 
 void set_Tlen() //ustawia status dla Tlen
@@ -76,9 +75,8 @@ void set_Tlen() //ustawia status dla Tlen
 	sp = signal_emit(GGadu_PLUGIN_NAME, "get current status", NULL, plugin->name);
 	sp2 = ggadu_find_status_prototype(plugin->plugin_data,(gint)sp->status);
 	sp2->status_description = g_strdup(desc);
-	signal_emit(GGadu_PLUGIN_NAME, "change status",sp2, "tlen");
+	signal_emit_full(GGadu_PLUGIN_NAME, "change status",sp2, "tlen", GGaduStatusPrototype_free);
 	tlen_last_status = tlen_current_status;
-	GGaduStatusPrototype_free(sp2);
 }
 
 void set_Jabber() //ustawia status dla Jabbera
@@ -88,9 +86,8 @@ void set_Jabber() //ustawia status dla Jabbera
 	sp = signal_emit(GGadu_PLUGIN_NAME, "get current status", NULL, plugin->name);
 	sp2 = ggadu_find_status_prototype(plugin->plugin_data,(gint)sp->status);
 	sp2->status_description = g_strdup(desc);
-	signal_emit(GGadu_PLUGIN_NAME, "change status",sp2, "jabber");
+	signal_emit_full(GGadu_PLUGIN_NAME, "change status",sp2, "jabber", GGaduStatusPrototype_free);
 	jabber_last_status = jabber_current_status;
-	GGaduStatusPrototype_free(sp2);
 }
 
 gboolean check(gpointer data) //sprawdza czy utwor lub status sie zmienil
@@ -116,27 +113,29 @@ gboolean check(gpointer data) //sprawdza czy utwor lub status sie zmienil
 		jabber_current_status = sp->status;
 	}
 	
-    	if((g_strcasecmp(desc,last_desc)!= 0) || (tlen_last_status != tlen_current_status) || (gg_last_status != gg_current_status) || ((jabber_last_status != jabber_current_status) && (1 < jabber_current_status <= 5)))
+    	if(!last_desc || (g_strcasecmp(desc,last_desc)!= 0) || (tlen_last_status != tlen_current_status) || (gg_last_status != gg_current_status) || ((jabber_last_status != jabber_current_status) && (1 < jabber_current_status <= 5)))
     	{
 		if(gg_set == TRUE) set_GG(1);
 		if(tlen_set == TRUE) set_Tlen();
 		if(jabber_set == TRUE) set_Jabber();
   	}
-	g_free(last_desc);
+	if(last_desc) g_free(last_desc);
   	last_desc = g_strdup(desc);
+	g_free(desc);
     }
-    else if(last_desc != NULL) //czyszczenie po zakonczeniu XMMS
+    else if(last_desc) //czyszczenie po zakonczeniu XMMS
     {
+	print_debug("%s : Cleaning...\n", GGadu_PLUGIN_NAME);
 	g_free(last_desc);
 	last_desc = NULL;
-	desc = '\0';
+	desc = g_strdup("");
 
 	if(gg_set == TRUE) set_GG(0);
 	if(tlen_set == TRUE) set_Tlen();
 	if(jabber_set == TRUE) set_Jabber();
+	g_free(desc);
     }
 
-    g_free(desc);
     return TRUE;
 }
 
@@ -243,7 +242,6 @@ void start_plugin()
 {
     print_debug("%s : start_plugin\n", GGadu_PLUGIN_NAME);
     register_signal(handler, "config");
-    last_desc = g_strdup("");
     print_debug("%s : create menu\n", GGadu_PLUGIN_NAME);
     menu = menuf();
     signal_emit(GGadu_PLUGIN_NAME, "gui register menu", menu, "main-gui");
